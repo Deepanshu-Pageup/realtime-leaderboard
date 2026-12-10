@@ -1,0 +1,86 @@
+# ==========================================
+# 1. Environment Variables & Secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.secret
+
+# ==========================================
+# 2. Dependencies & Package Managers
+# ==========================================
+# Node.js / JavaScript / TypeScript
+node_modules/
+.pnp
+.pnp.js
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+
+# Java / PHP / Ruby (Uncomment if needed)
+# vendor/
+# target/
+
+# ==========================================
+# 3. Build Outputs & Caches
+# ==========================================
+# General
+dist/
+build/
+out/
+coverage/
+.cache/
+
+# Next.js / React / Vite / Nuxt / Svelte
+.next/
+.nuxt/
+.svelte-kit/
+.vercel/
+.netlify/
+*.tsbuildinfo
+
+# ==========================================
+# 4. Logs & Databases
+# ==========================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local SQLite / Database files
+*.sqlite
+*.sqlite3
+*.db
+
+# ==========================================
+# 5. IDEs, Editors & Operating Systems
+# ==========================================
+# VS Code (ignores workspace settings, keeps shared extensions)
+.vscode/*
+!.vscode/extensions.json
+
+# JetBrains (IntelliJ, WebStorm, PyCharm)
+.idea/
+*.iml
+
+# macOS & Windows
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -12,6 +12,7 @@ router.get("/", (_req, res) => {
 
 router.get(`/api/${apiVersion}`, (_req, res) => {
   res.json({
+    success: true,
     message: welcomeMessage,
     data: { version: apiVersion },
   } satisfies ApiResponse<{ version: string }>);

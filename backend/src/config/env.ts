@@ -14,6 +14,10 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]).optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(8000),
   API_VERSION: z.string().trim().min(1).default("v1"),
+  REDIS_URL: z.string().url("REDIS_URL must be valid url").refine(
+    (url) => url.startsWith('redis:') || url.startsWith('rediss:'),
+    "REDIS_URL must start with redis: or rediss:",
+  )
 });
 
 const env = envSchema.safeParse(process.env);

@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import app from "./app.js";
 import env from "./config/env.js";
-import { connectDatabase } from "./infrastructure/database/prisma.js";
+import { connectDatabase, disconnectDatabase } from "./infrastructure/database/prisma.js";
 
 export const httpServer = createServer(app);
 
@@ -21,3 +21,32 @@ export async function startHttpServer(): Promise<void> {
     process.exit(1);
   }
 }
+
+let isShuttingDown = false;
+
+async function shutdown(signal : string): Promise<void> {
+  if(isShuttingDown) return;
+
+  isShuttingDown = true;
+  console.log(`${signal} received, shutting down`);
+
+  const force = setTimeout(() => {
+    console.error("Shutdown timed out, forcing exit");
+    process.exit(1);
+  }, 10_000);
+  force.unref();
+
+  try {
+    await new Promise<void>((res , rej) => 
+    httpServer.close((err) => (err ? rej(err) : res()))
+  );
+  await disconnectDatabase();
+  process.exit(0);
+  } catch (error) {
+    console.error("Error during shutdown:", error);
+    process.exit(1);
+  }
+}
+
+process.on("SIGINT", () => void shutdown("SIGINT"));
+process.on("SIGTERM", () => void shutdown("SIGTERM"));

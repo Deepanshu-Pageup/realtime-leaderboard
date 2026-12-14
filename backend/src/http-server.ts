@@ -2,12 +2,14 @@ import { createServer } from "node:http";
 import app from "./app.js";
 import env from "./config/env.js";
 import { connectDatabase, disconnectDatabase } from "./infrastructure/database/prisma.js";
+import { connectRedis, disconnectRedis } from "./infrastructure/redis/redis.js";
 
 export const httpServer = createServer(app);
 
 export async function startHttpServer(): Promise<void> {
   try {
     await connectDatabase();
+    await connectRedis();
 
     httpServer.listen(env.PORT, () => {
       const address = httpServer.address();
@@ -40,7 +42,7 @@ async function shutdown(signal : string): Promise<void> {
     await new Promise<void>((res , rej) => 
     httpServer.close((err) => (err ? rej(err) : res()))
   );
-  await disconnectDatabase();
+  await Promise.all([disconnectRedis(), disconnectDatabase()]);
   process.exit(0);
   } catch (error) {
     console.error("Error during shutdown:", error);

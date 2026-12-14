@@ -1,18 +1,25 @@
 import { createClient } from "redis";
 import env from "../../config/env.js";
-import { error } from "node:console";
+
+let hasBeenReady = false;
+let isShuttingDown = false;
 
 export const redis = createClient({
     url: env.REDIS_URL,
+    disableOfflineQueue: true,
     socket: {
-        connectTimeout: 5000, // 5 second inital timout
-        reconnectStrategy: (retires) => {
-            if(retires > 18) {
-                console.log('Redis max reconnection attempts reached');
-                return new Error('Redis reconnection exhausted');
+        connectTimeout: 5000,
+        reconnectStrategy: (retries) => {
+            if(isShuttingDown) {
+                return false; // Stop reconnecting if it shutting down
             }
-            const delay = Math.min(retires * 100 , 3000);
-            return delay;
+
+            if (!hasBeenReady && retries >= 5) {
+                return new Error('Redis startup retries exhausted');
+            }
+            const maxJitter = 100;
+            const baseDelay = Math.min((retries + 1) * 100, 3000 - maxJitter);
+            return baseDelay + Math.floor(Math.random() * (maxJitter + 1));
         }
     },
 })
@@ -24,7 +31,8 @@ redis.on('connect', () => {
 });
 
 redis.on('ready', () => {
-    console.log('Redis client ready to connection')
+    hasBeenReady = true;
+    console.log('Redis client ready');
 });
 
 redis.on('reconnecting', () => {
@@ -35,28 +43,42 @@ redis.on('end', () => {
     console.log('Redis connection closed')
 });
 
-redis.on('error', () => {
+redis.on('error', (error) => {
     console.error('Redis client error ',error)
 });
 
 let connectionPromise : Promise<void> | null = null;
 
 export async function connectRedis(): Promise<void> {
-    if(redis.isOpen) return;
+    if (connectionPromise) return connectionPromise;
+    if (redis.isOpen) return;
 
-    if(!connectionPromise) {
-        connectionPromise = redis
+    hasBeenReady = false;
+    isShuttingDown = false;
+
+    connectionPromise = redis
         .connect()
         .then(() => undefined)
         .finally(() => {
             connectionPromise = null
         })
-    };
 
     await connectionPromise;
 };
 
 export async function disconnectRedis(): Promise<void> {
+    isShuttingDown = true;
+
     if(!redis.isOpen) return;
-    await redis.quit()
+
+    try {
+        if(!redis.isOpen) {
+            await redis.close();
+        }else {
+            redis.destroy();
+        }
+    } catch (error) {
+        console.error("Error closing redis cleanly, forcing destroy", error)
+        redis.destroy();
+    }
 }

@@ -23,6 +23,8 @@ export async function startHttpServer(): Promise<void> {
     });
   } catch (error) {
     console.error("Failed to start server:", error);
+    // A dependency that did connect (e.g. the database when Redis fails) is closed before exiting.
+    await Promise.allSettled([disconnectRedis(), disconnectDatabase()]);
     process.exit(1);
   }
 }

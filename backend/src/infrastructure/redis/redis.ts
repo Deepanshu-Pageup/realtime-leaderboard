@@ -64,7 +64,30 @@ export async function connectRedis(): Promise<void> {
         })
 
     await connectionPromise;
+    await pingRedis();
+    console.log("Redis connection verified.");
 };
+
+const PING_TIMEOUT_MS = 2000;
+
+// A socket can connect while the server is unable to answer (loading, paused, overloaded),
+// so a PING round trip proves Redis can actually serve commands.
+// node-redis cannot cancel a command once sent, so the timeout only stops the wait.
+export async function pingRedis(timeoutMs: number = PING_TIMEOUT_MS): Promise<void> {
+    let timer: NodeJS.Timeout | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`Redis PING timed out after ${timeoutMs}ms`)), timeoutMs);
+    });
+
+    try {
+        const reply = await Promise.race([redis.ping(), timeout]);
+        if (reply !== "PONG") {
+            throw new Error(`Unexpected Redis PING reply: ${reply}`);
+        }
+    } finally {
+        clearTimeout(timer);
+    }
+}
 
 export async function disconnectRedis(): Promise<void> {
     isShuttingDown = true;
@@ -72,9 +95,11 @@ export async function disconnectRedis(): Promise<void> {
     if(!redis.isOpen) return;
 
     try {
-        if(!redis.isOpen) {
+        if (redis.isReady) {
+            // close() waits for commands already sent to get their replies.
             await redis.close();
-        }else {
+        } else {
+            // Still connecting or reconnecting: nothing to flush, so drop the socket.
             redis.destroy();
         }
     } catch (error) {

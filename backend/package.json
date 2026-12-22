@@ -5,6 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
+    "test:redis:shutdown": "npm run test:redis:shutdown:sigint && npm run test:redis:shutdown:sigterm",
+    "test:redis:shutdown:sigint": "node --import tsx tests/manual/redis-shutdown.mjs SIGINT",
+    "test:redis:shutdown:sigterm": "node --import tsx tests/manual/redis-shutdown.mjs SIGTERM",
     "dev": "tsx watch src/server.ts",
     "build": "prisma generate && tsc",
     "start": "node dist/server.js",

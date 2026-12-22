@@ -19,8 +19,7 @@ PostgreSQL is the authoritative score history. Redis is a rebuildable ranking pr
 ## 3. Progress
 
 -   Phase 0: Complete.
--   Phase 1: 5 of 8 tasks confirmed complete (62.5%).
--   Current task: LB-106 --- Redis integration. Completion not yet confirmed.
+-   Phase 1: 6 of 8 tasks confirmed complete (75%).
 -   Next: LB-107 --- Health and readiness endpoints.
 
 ## Phase 0 --- Environment and repository
@@ -36,7 +35,7 @@ PostgreSQL is the authoritative score history. Redis is a rebuildable ranking pr
 -   [x] **LB-103** --- Centralized dotenv/Zod configuration, safe defaults and fail-fast validation.
 -   [x] **LB-104** --- AppError, centralized error middleware, JSON 404, malformed JSON and async error handling.
 -   [x] **LB-105** --- PostgreSQL/Prisma setup, shared client, pool, connectivity verification, bootstrap and graceful shutdown.
--   [ ] **LB-106** --- Redis integration: validated REDIS_URL, shared client, PING, bounded startup retries, runtime reconnection, offline queue policy, shutdown cleanup and Sorted Set CLI exercises.
+-   [x] **LB-106** --- Redis integration: validated REDIS_URL, shared client, PING, bounded startup retries, runtime reconnection, offline queue policy, shutdown cleanup and Sorted Set CLI exercises.
 -   [ ] **LB-107** --- Liveness and readiness endpoints; bounded PostgreSQL/Redis probes, safe responses, HTTP 503 when not ready, shutdown readiness state.
 -   [ ] **LB-108** --- Structured logging, request IDs, secret redaction, Vitest/Supertest foundation tests and quality scripts.
 

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import env from "../config/env.js";
 import type { ApiResponse } from "../lib/api-response.js";
+import healthRouter from "../modules/health/health.routes.js";
 import leaderboardRouter from "../modules/leaderboard/leaderboard.routes.js";
 import realtimeRouter from "./realtime.routes.js";
 
@@ -22,6 +23,7 @@ router.get(`/api/${apiVersion}`, (_req, res) => {
 
 // Unversioned on purpose: the realtime client SDK posts to this fixed path.
 router.use("/api/realtime", realtimeRouter);
+router.use("/health", healthRouter);
 router.use(`/api/${apiVersion}/leaderboards`, leaderboardRouter);
 
 export default router;

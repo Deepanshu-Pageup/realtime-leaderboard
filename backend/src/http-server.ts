@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
 import app from "./app.js";
+import { beginShutdown, isShuttingDown } from "./modules/health/health.service.js";
 import env from "./config/env.js";
 import {
   connectDatabase,
@@ -29,12 +30,10 @@ export async function startHttpServer(): Promise<void> {
   }
 }
 
-let isShuttingDown = false;
-
 async function shutdown(signal: string): Promise<void> {
   if (isShuttingDown) return;
 
-  isShuttingDown = true;
+  beginShutdown();
   console.log(`${signal} received, shutting down`);
 
   const force = setTimeout(() => {

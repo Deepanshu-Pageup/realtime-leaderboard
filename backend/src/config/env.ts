@@ -17,7 +17,17 @@ const envSchema = z.object({
   REDIS_URL: z.string().url("REDIS_URL must be valid url").refine(
     (url) => url.startsWith('redis:') || url.startsWith('rediss:'),
     "REDIS_URL must start with redis: or rediss:",
-  )
+  ),
+  // Base URL of the realtime-server API, e.g. http://localhost:3001/api/v1.
+  REALTIME_API_URL: z
+    .string()
+    .url("REALTIME_API_URL must be valid url")
+    .transform((url) => url.replace(/\/+$/, "")),
+  REALTIME_APP_KEY: z.string().trim().min(1, "REALTIME_APP_KEY is required"),
+  REALTIME_APP_SECRET: z
+    .string()
+    .trim()
+    .min(1, "REALTIME_APP_SECRET is required"),
 });
 
 const env = envSchema.safeParse(process.env);

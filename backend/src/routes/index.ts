@@ -1,6 +1,8 @@
 import { Router } from "express";
 import env from "../config/env.js";
 import type { ApiResponse } from "../lib/api-response.js";
+import leaderboardRouter from "../modules/leaderboard/leaderboard.routes.js";
+import realtimeRouter from "./realtime.routes.js";
 
 const router = Router();
 const apiVersion = env.API_VERSION;
@@ -17,5 +19,9 @@ router.get(`/api/${apiVersion}`, (_req, res) => {
     data: { version: apiVersion },
   } satisfies ApiResponse<{ version: string }>);
 });
+
+// Unversioned on purpose: the realtime client SDK posts to this fixed path.
+router.use("/api/realtime", realtimeRouter);
+router.use(`/api/${apiVersion}/leaderboards`, leaderboardRouter);
 
 export default router;
